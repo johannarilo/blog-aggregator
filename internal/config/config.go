@@ -3,10 +3,11 @@ package config
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 )
 
 type Config struct {
-	DbURL           string `json:"db_url"`
+	DBURL           string `json:"db_url"`
 	CurrentUserName string `json:"current_user_name"`
 }
 
@@ -23,33 +24,32 @@ func Read() (Config, error) {
 		return Config{}, err
 	}
 
-	config := Config{}
+	cfg := Config{}
 
-	if err := json.Unmarshal(fileContent, &config); err != nil {
+	if err := json.Unmarshal(fileContent, &cfg); err != nil {
 		return Config{}, err
 	}
 
-	return config, nil
+	return cfg, nil
 }
 
-func (c *Config) SetUser(userName string) error {
-	c.CurrentUserName = userName
-	err := write(*c)
-	return err
+func (cfg *Config) SetUser(userName string) error {
+	cfg.CurrentUserName = userName
+	return write(*cfg)
 }
 
 func getConfigFilePath() (string, error) {
-	homeDir, err := os.UserHomeDir()
+	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
 
-	filePath := homeDir + "/" + configFileName
-	return filePath, nil
+	fullPath := filepath.Join(home, configFileName)
+	return fullPath, nil
 }
 
 func write(cfg Config) error {
-	filePath, err := getConfigFilePath()
+	fullPath, err := getConfigFilePath()
 	if err != nil {
 		return err
 	}
@@ -59,7 +59,7 @@ func write(cfg Config) error {
 		return err
 	}
 
-	if err := os.WriteFile(filePath, fileContent, 0644); err != nil {
+	if err := os.WriteFile(fullPath, fileContent, 0644); err != nil {
 		return err
 	}
 	return nil
