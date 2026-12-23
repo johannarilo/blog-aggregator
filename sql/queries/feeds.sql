@@ -11,12 +11,10 @@ VALUES (
 RETURNING *;
 
 -- name: GetFeed :one
-SELECT * FROM feeds
-WHERE name = $1;
+SELECT * FROM feeds WHERE name = $1;
+
+-- name: GetFeedByURL :one
+SELECT * FROM feeds WHERE url = $1;
 
 -- name: GetFeeds :many
-SELECT 
-    f.name AS feed_name, 
-    f.url AS feed_url, 
-    u.name AS user_name
-FROM feeds f JOIN users u ON f.user_id = u.id;
+SELECT * FROM feeds;
