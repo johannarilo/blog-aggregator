@@ -34,11 +34,6 @@ func handlerAddFeed(s *state, cmd command) error {
 		return fmt.Errorf("couldn't create current user's feed: %w", err)
 	}
 
-	fmt.Println("Feed created successfully:")
-	printFeed(feed, user)
-	fmt.Println()
-	fmt.Println("=====================================")
-
 	feedFollow, err := s.db.CreateFeedFollow(context.Background(), database.CreateFeedFollowParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
@@ -49,7 +44,14 @@ func handlerAddFeed(s *state, cmd command) error {
 	if err != nil {
 		return fmt.Errorf("couldn't create feed follow: %w", err)
 	}
-	fmt.Printf("User %s followed feed %s\n", feedFollow.UserName, feedFollow.FeedName)
+
+	fmt.Println("Feed created successfully:")
+	printFeed(feed, user)
+	fmt.Println()
+	fmt.Println("Feed followed successfully:")
+	printFeedFollow(feedFollow.UserName, feedFollow.FeedName)
+	fmt.Println("=====================================")
+
 	return nil
 }
 
@@ -78,53 +80,6 @@ func handlerListFeeds(s *state, cmd command) error {
 		fmt.Println("=====================================")
 	}
 
-	return nil
-}
-
-func handlerFollowFeed(s *state, cmd command) error {
-	if len(cmd.Args) != 1 {
-		return fmt.Errorf("usage: %s <url>", cmd.Name)
-	}
-
-	feedURL := cmd.Args[0]
-	feed, err := s.db.GetFeedByURL(context.Background(), feedURL)
-	if err != nil {
-		return fmt.Errorf("couldn't get feed: %w", err)
-	}
-
-	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return fmt.Errorf("couldn't get user: %w", err)
-	}
-
-	feedFollow, err := s.db.CreateFeedFollow(context.Background(), database.CreateFeedFollowParams{
-		ID:        uuid.New(),
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
-		FeedID:    feed.ID,
-		UserID:    user.ID,
-	})
-	if err != nil {
-		return fmt.Errorf("couldn't create feed follow: %w", err)
-	}
-	fmt.Printf("User %s followed feed %s\n", feedFollow.UserName, feedFollow.FeedName)
-
-	return nil
-}
-
-func handlerListFollows(s *state, cmd command) error {
-	if len(cmd.Args) != 0 {
-		return fmt.Errorf("usage: %s", cmd.Name)
-	}
-
-	follows, err := s.db.GetFeedFollowsForUser(context.Background(), s.cfg.CurrentUserName)
-	if err != nil {
-		return fmt.Errorf("couldn't get feed follows for current user: %w", err)
-	}
-
-	for _, f := range follows {
-		fmt.Println(f)
-	}
 	return nil
 }
 
